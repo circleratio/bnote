@@ -53,7 +53,7 @@ Python の軽量 Web フレームワーク [Bottle](https://bottlepy.org/) で�
 3. 依存パッケージをインストールします（`pyproject.toml` に定義されています）。
 
    ```bash
-   pip install bottle==0.12.23 python-dateutil==2.8.2
+   pip install bottle==0.13.5 python-dateutil==2.8.2
    ```
 
    または、pyproject.toml から直接インストールします。
@@ -163,7 +163,7 @@ sudo rsync -a --delete --chown=root:root \
   --exclude .git --exclude .venv --exclude note.db --exclude '__pycache__' --exclude .ruff_cache --exclude '*.swp' \
   ./ /opt/bnote/
 sudo python3 -m venv /opt/bnote/.venv
-sudo /opt/bnote/.venv/bin/pip install bottle==0.12.23 python-dateutil==2.8.2
+sudo /opt/bnote/.venv/bin/pip install bottle==0.13.5 python-dateutil==2.8.2
 sudo /opt/bnote/.venv/bin/python -m compileall -q /opt/bnote
 
 # 3. Create the database directory and initialize the database
@@ -231,6 +231,21 @@ sudo systemctl restart bnote.service
 ```
 
 `--delete` を付けているので、`/opt/bnote` にある、除外対象以外の余分なファイルは削除されます。`.venv` は除外しているので消えません。
+
+##### OS のアップグレードで Python の版が変わったとき
+
+venv（仮想環境）は作成時の Python の版に結び付いています。Debian のメジャーアップグレードなどでシステムの Python が変わる（例: 3.11 → 3.13）と、古い venv からはインストール済みのパッケージが読めなくなり、`ModuleNotFoundError: No module named 'bottle'` で起動に失敗します（外部からは Caddy の 502 Bad Gateway に見えます）。その場合は venv を作り直します。
+
+```bash
+sudo rm -rf /opt/bnote/.venv
+sudo python3 -m venv /opt/bnote/.venv
+sudo /opt/bnote/.venv/bin/pip install bottle==0.13.5 python-dateutil==2.8.2
+sudo /opt/bnote/.venv/bin/python -m compileall -q /opt/bnote
+sudo systemctl restart bnote.service
+```
+
+- bottle 0.12 系は Python 3.13 で廃止された `cgi` モジュールを使っているため動きません。0.13 系を使ってください。
+- 開発用の `.venv`（`~/services/bnote/.venv`）も同じ理由で作り直しが必要です。
 
 ##### 起動に失敗する場合
 
